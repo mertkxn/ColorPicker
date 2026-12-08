@@ -1,39 +1,46 @@
 # ColorCraft - Mobil Renk Seçici & Logo Tasarım Stüdyosu 🎨
 
-Bu proje, fotoğraflardan renk analizi yaparak renk teorisine uygun paletler çıkaran ve bu renklerle anında profesyonel logolar/tasarımlar üretmeyi sağlayan bir mobil uygulamadır.
+Fotoğraflardan renk analizi yaparak renk teorisine uygun paletler çıkaran ve bu renklerle anında profesyonel logolar ve tasarımlar üretmeyi sağlayan, **Expo Router + TypeScript (Expo SDK 58)** mimarisiyle geliştirilmiş çapraz platform (iOS, Android ve Web) mobil uygulama.
 
 ## ✨ Öne Çıkan Özellikler
 
 ### 1. 📸 Hassas Renk Seçici (Color Picker)
-* **Kamera & Galeri Entegrasyonu:** Anlık çekilen veya galeriden seçilen görseller.
-* **Büyüteçli Dokunma (Loupe):** Görselin üzerine dokunup parmağınızı gezdirdiğinizde piksel rengini büyüteçle gösterir ve anlık renk kodunu alır.
-* **Akıllı Palet Çıkarımı:** Yüklenen fotoğraftaki en baskın 6 rengi otomatik analiz eder.
-* **Renk Kodları:** HEX, RGB, HSL kodları ve tek dokunuşla panoya kopyalama.
+* **Kamera & Galeri Entegrasyonu:** Anlık çekilen veya galeriden seçilen görselleri (JPEG, PNG, HEIC, WebP) otomatik optimize ederek analiz eder.
+* **Gerçek Piksel Yakınlaştırmalı Büyüteç (7x7 Loupe):** Görselin üzerine dokunup parmağınızı gezdirdiğinizde komşu pikselleri yakınlaştırarak gösterir ve kırpma oranını (`cover`) hesaba katarak tam piksel rengini okur.
+* **Akıllı Palet Çıkarımı & Favoriler:** Fotoğraftaki en baskın 6 rengi çıkarır; beğendiğiniz renkleri favorilere kaydedebilirsiniz.
+* **Renk Kodları:** HEX, RGB ve HSL kodlarını tek dokunuşla panoya kopyalama.
 * **Renk Teorisi & Harmoni:** Tamamlayıcı (Zıt), Benzer (Analogous), Üçlü (Triadic) ve açık/koyu ton varyasyonları.
 
 ### 2. 🎨 Logo & Tasarım Stüdyosu (İki Mod Seçeneği)
 * **Basit Mod (Şablonlar):**
-  * *Minimal İkon Logo*
-  * *Modern Monogram Logo (Baş harfler)*
-  * *Rozet / Amblem (Badge)*
-  * *Kartvizit / Sosyal Medya Kartı*
-  * İkon, marka ismi, slogan değiştirme ve fotoğraf paletindeki renkleri tek tıkla uygulama.
+  * *Minimal İkon Logo*, *Modern Monogram Logo (Çok kelimeli & Türkçe karakter destekli)*, *Rozet / Amblem (Badge)* ve *Kartvizit / Sosyal Medya Kartı*.
+  * Arka plan ile ana renk çakıştığında otomatik kontrast koruması.
 * **Gelişmiş Mod (Serbest Tuval):**
-  * Katman yönetimi: Metin, İkon, Daire, Kare, Çizgi ekleme.
-  * Tuval üzerinde konumlandırma (D-pad), boyutlandırma (+ / -), fotoğraf paletinden seçilen renkle boyama ve katman silme.
+  * **Katman Yönetimi:** Metin, İkon, Daire, Kare ve Çizgi ekleme; katman sırasını öne/arkaya taşıma ve silme.
+  * **Tam Düzenleme:** Seçili metin içeriğini ve kalınlığını değiştirme, ikon katmanının ikonunu seçme, kare köşe yuvarlatma.
+  * **Sürükle-Bırak & Geri Alma:** Tuval üzerinde parmakla doğrudan sürükleme, D-pad ile hassas hizalama ve **Geri Al / İleri Al (Undo / Redo)** geçmişi.
 
-### 3. 💾 Dışa Aktarma & Paylaşım
-* **Galeriye Kaydet:** Tasarımı yüksek çözünürlüklü PNG olarak cihaz galerisine kaydeder.
-* **Paylaş:** WhatsApp, Instagram veya e-posta ile tasarımı paylaşma.
-* **Palet Kodları:** Paleti CSS Variables, JSON veya HEX listesi olarak panoya kopyalama.
+### 3. 💾 Dışa Aktarma, Paylaşım & Kalıcılık
+* **Temiz Yüksek Çözünürlüklü PNG (1024px):** Seçim çerçevesi olmadan mobilde doğrudan galeriye kaydetme, Web'de anında PNG indirme.
+* **Paylaş:** Mobil sistem paylaşım menüsü ve Web Share API desteği.
+* **Palet Kodları:** CSS Variables, Tailwind/Tema nesnesi, JSON ve HEX listesi olarak kopyalama.
+* **Otomatik Kalıcılık:** Çıkarılan palet, favori renkler ve üzerinde çalışılan tasarımlar cihazda yerel olarak saklanır.
 
-## 🚀 Çalıştırma
+## 📂 Proje Yapısı
 
-Geliştirme sunucusunu başlatmak için:
+* `src/app/` — Expo Router dosya tabanlı ekranlar (`_layout.tsx`, `(tabs)/index.tsx`, `(tabs)/studio.tsx`, `(tabs)/export.tsx`)
+* `src/components/` — Yeniden kullanılabilir arayüz bileşenleri (`PixelLoupe`, `ColorInspector`, `PaletteBar`, `SimpleLogoTemplates`, `AdvancedCanvas`, `AppHeader`)
+* `src/context/` — Kalıcılık ve Undo/Redo destekli uygulama durumu (`ColorCraftContext.tsx`)
+* `src/utils/` — Renk teorisi, piksel çözümleyici, yerel depolama ve Web Canvas PNG dışa aktarıcısı
+
+## 🚀 Çalıştırma ve Doğrulama
+
 ```bash
-npm start
+npx expo install          # Bağımlılıkları kur
+npm start                 # Geliştirme sunucusunu başlat (Expo Go veya Web)
+npm run lint              # ESLint kontrolü
+npm run typecheck         # TypeScript tip kontrolü
 ```
-Telefonunuzda **Expo Go** uygulamasını açıp terminalde beliren QR kodu okutarak test edebilirsiniz.
 
 ## 📄 Lisans
 

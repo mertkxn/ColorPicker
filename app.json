@@ -1,7 +1,8 @@
 {
   "expo": {
-    "name": "color-picker-app",
+    "name": "ColorCraft",
     "slug": "color-picker-app",
+    "scheme": "colorcraft",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -18,11 +19,32 @@
       }
     },
     "web": {
+      "output": "single",
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      "expo-router",
       "expo-sharing",
-      "expo-font"
-    ]
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Fotoğraflarınızdan renk analizi yapabilmek için galeri erişimi gereklidir.",
+          "cameraPermission": "Anlık fotoğraf çekip renk seçebilmek için kamera erişimi gereklidir.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Tasarımlarınızı cihaz galerisine kaydedebilmek için izin gereklidir.",
+          "savePhotosPermission": "Oluşturduğunuz logo ve tasarımları galeriye kaydetmek için izin gereklidir.",
+          "granularPermissions": ["photo"]
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

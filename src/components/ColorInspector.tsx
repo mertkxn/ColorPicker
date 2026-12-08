@@ -1,44 +1,84 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
-import { hexToRgb, rgbToHsl, getContrastTextColor } from '../utils/colorUtils';
+import { getContrastTextColor, hexToRgb, rgbToHsl } from '@/utils/colorUtils';
 
-export default function ColorInspector({ color, onUseInDesign }) {
-  const [copiedKey, setCopiedKey] = useState(null);
+interface ColorInspectorProps {
+  color: string;
+  isSaved?: boolean;
+  onToggleSaveColor?: (color: string) => void;
+  onUseInDesign?: (color: string) => void;
+}
+
+export default function ColorInspector({
+  color,
+  isSaved = false,
+  onToggleSaveColor,
+  onUseInDesign,
+}: ColorInspectorProps) {
+  const [copiedKey, setCopiedKey] = useState<'hex' | 'rgb' | 'hsl' | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   const rgb = hexToRgb(color);
   const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
   const contrastText = getContrastTextColor(color);
+  const isLightText = contrastText === '#FFFFFF';
 
-  const copyToClipboard = async (text, key) => {
+  const copyToClipboard = async (text: string, key: 'hex' | 'rgb' | 'hsl') => {
     await Clipboard.setStringAsync(text);
     setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 1500);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setCopiedKey(null), 1500);
   };
 
   const rgbString = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
   const hslString = `hsl(${hsl.h}°, ${hsl.s}%, ${hsl.l}%)`;
+  const pillBg = isLightText ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.1)';
+  const dividerColor = isLightText ? 'rgba(255,255,255,0.25)' : 'rgba(15,23,42,0.14)';
 
   return (
     <View style={styles.container}>
-      {/* Büyük Renk Kartı */}
       <View style={[styles.colorPreview, { backgroundColor: color }]}>
         <View style={styles.colorHeader}>
           <Text style={[styles.colorHexLarge, { color: contrastText }]}>{color}</Text>
-          <TouchableOpacity
-            style={[styles.copyIconBtn, { backgroundColor: contrastText === '#FFFFFF' ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)' }]}
-            onPress={() => copyToClipboard(color, 'hex')}
-          >
-            <Ionicons
-              name={copiedKey === 'hex' ? 'checkmark' : 'copy-outline'}
-              size={18}
-              color={contrastText}
-            />
-          </TouchableOpacity>
+          <View style={styles.headerActions}>
+            {onToggleSaveColor && (
+              <TouchableOpacity
+                style={[styles.iconBtn, { backgroundColor: pillBg }]}
+                onPress={() => onToggleSaveColor(color)}
+                accessibilityLabel="Favorilere ekle veya çıkar"
+              >
+                <Ionicons
+                  name={isSaved ? 'bookmark' : 'bookmark-outline'}
+                  size={18}
+                  color={contrastText}
+                />
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity
+              style={[styles.iconBtn, { backgroundColor: pillBg }]}
+              onPress={() => copyToClipboard(color, 'hex')}
+              accessibilityLabel="HEX kodunu kopyala"
+            >
+              <Ionicons
+                name={copiedKey === 'hex' ? 'checkmark' : 'copy-outline'}
+                size={18}
+                color={contrastText}
+              />
+            </TouchableOpacity>
+          </View>
         </View>
 
-        <View style={styles.colorSubCodes}>
+        <View style={[styles.colorSubCodes, { borderTopColor: dividerColor }]}>
           <TouchableOpacity onPress={() => copyToClipboard(rgbString, 'rgb')}>
             <Text style={[styles.codeText, { color: contrastText }]}>
               {copiedKey === 'rgb' ? 'Kopyalandı!' : rgbString}
@@ -52,7 +92,6 @@ export default function ColorInspector({ color, onUseInDesign }) {
         </View>
       </View>
 
-      {/* Tasarımda Kullan Eylemi */}
       {onUseInDesign && (
         <TouchableOpacity style={styles.actionBtn} onPress={() => onUseInDesign(color)}>
           <Ionicons name="color-wand" size={18} color="#FFFFFF" />
@@ -75,6 +114,8 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.15,
     shadowRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(15, 23, 42, 0.08)',
   },
   colorHeader: {
     flexDirection: 'row',
@@ -82,12 +123,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
+  headerActions: {
+    flexDirection: 'row',
+    gap: 8,
+  },
   colorHexLarge: {
     fontSize: 26,
     fontWeight: '800',
     letterSpacing: 1.5,
   },
-  copyIconBtn: {
+  iconBtn: {
     padding: 8,
     borderRadius: 20,
   },
@@ -96,12 +141,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.25)',
   },
   codeText: {
     fontSize: 13,
     fontWeight: '600',
-    opacity: 0.9,
+    opacity: 0.92,
   },
   actionBtn: {
     flexDirection: 'row',

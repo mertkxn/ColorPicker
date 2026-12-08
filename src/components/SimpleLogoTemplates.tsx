@@ -1,7 +1,28 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { getContrastTextColor } from '../utils/colorUtils';
+import {
+  CANVAS_SIZE,
+  CARD_CANVAS_HEIGHT,
+  type IoniconName,
+  type SimpleTemplateType,
+} from '@/types/studio';
+import {
+  getContrastTextColor,
+  getMonogramInitials,
+  getVisibleAccentColor,
+} from '@/utils/colorUtils';
+
+interface SimpleLogoTemplatesProps {
+  templateType: SimpleTemplateType;
+  brandName: string;
+  tagline: string;
+  iconName: IoniconName;
+  primaryColor: string;
+  backgroundColor: string;
+  textColor?: string;
+  cleanExport?: boolean;
+}
 
 export default function SimpleLogoTemplates({
   templateType,
@@ -11,18 +32,24 @@ export default function SimpleLogoTemplates({
   primaryColor,
   backgroundColor,
   textColor,
-}) {
+  cleanExport = false,
+}: SimpleLogoTemplatesProps) {
   const contrastBg = getContrastTextColor(backgroundColor);
   const actualTextColor = textColor || contrastBg;
-  const initials = (brandName || 'CP').slice(0, 2).toUpperCase();
+  // Arka plan === primaryColor olduğunda ("Ana Renk" arka planı) görünmezliği önler
+  const accentColor = getVisibleAccentColor(primaryColor, backgroundColor);
+  const initials = getMonogramInitials(brandName);
+  const shadowStyle = cleanExport ? styles.cleanCanvas : styles.shadowedCanvas;
 
   switch (templateType) {
     case 'monogram':
       return (
-        <View style={[styles.canvas, { backgroundColor }]}>
-          <View style={[styles.monogramBorder, { borderColor: primaryColor }]}>
-            <View style={[styles.monogramInner, { backgroundColor: primaryColor }]}>
-              <Text style={[styles.monogramLetter, { color: getContrastTextColor(primaryColor) }]}>
+        <View style={[styles.canvas, shadowStyle, { backgroundColor }]}>
+          <View style={[styles.monogramBorder, { borderColor: accentColor }]}>
+            <View style={[styles.monogramInner, { backgroundColor: accentColor }]}>
+              <Text
+                style={[styles.monogramLetter, { color: getContrastTextColor(accentColor) }]}
+              >
                 {initials}
               </Text>
             </View>
@@ -31,7 +58,7 @@ export default function SimpleLogoTemplates({
             {brandName || 'MARKA ADI'}
           </Text>
           {tagline ? (
-            <Text style={[styles.taglineText, { color: actualTextColor, opacity: 0.7 }]}>
+            <Text style={[styles.taglineText, { color: actualTextColor, opacity: 0.72 }]}>
               {tagline}
             </Text>
           ) : null}
@@ -40,15 +67,15 @@ export default function SimpleLogoTemplates({
 
     case 'badge':
       return (
-        <View style={[styles.canvas, { backgroundColor }]}>
-          <View style={[styles.badgeOuter, { borderColor: primaryColor }]}>
-            <View style={[styles.badgeDotted, { borderColor: primaryColor }]}>
-              <Ionicons name={iconName || 'sparkles'} size={40} color={primaryColor} />
-              <Text style={[styles.badgeBrand, { color: primaryColor }]}>
-                {brandName || 'ORIJINAL'}
+        <View style={[styles.canvas, shadowStyle, { backgroundColor }]}>
+          <View style={[styles.badgeOuter, { borderColor: accentColor }]}>
+            <View style={[styles.badgeDotted, { borderColor: accentColor }]}>
+              <Ionicons name={iconName || 'sparkles'} size={40} color={accentColor} />
+              <Text style={[styles.badgeBrand, { color: accentColor }]}>
+                {brandName || 'ORİJİNAL'}
               </Text>
-              <View style={[styles.badgeDivider, { backgroundColor: primaryColor }]} />
-              <Text style={[styles.badgeTagline, { color: primaryColor }]}>
+              <View style={[styles.badgeDivider, { backgroundColor: accentColor }]} />
+              <Text style={[styles.badgeTagline, { color: accentColor }]}>
                 {tagline || 'EST. 2026'}
               </Text>
             </View>
@@ -58,23 +85,30 @@ export default function SimpleLogoTemplates({
 
     case 'card':
       return (
-        <View style={[styles.canvas, styles.cardCanvas, { backgroundColor }]}>
-          <View style={[styles.cardAccentBar, { backgroundColor: primaryColor }]} />
+        <View style={[styles.canvas, styles.cardCanvas, shadowStyle, { backgroundColor }]}>
+          <View style={[styles.cardAccentBar, { backgroundColor: accentColor }]} />
           <View style={styles.cardContent}>
-            <View style={[styles.cardIconBox, { backgroundColor: primaryColor }]}>
-              <Ionicons name={iconName || 'cube'} size={28} color={getContrastTextColor(primaryColor)} />
+            <View style={[styles.cardIconBox, { backgroundColor: accentColor }]}>
+              <Ionicons
+                name={iconName || 'cube'}
+                size={28}
+                color={getContrastTextColor(accentColor)}
+              />
             </View>
-            <View style={{ flex: 1, marginLeft: 16 }}>
-              <Text style={[styles.cardBrand, { color: actualTextColor }]}>
+            <View style={styles.cardTextCol}>
+              <Text style={[styles.cardBrand, { color: actualTextColor }]} numberOfLines={2}>
                 {brandName || 'ŞİRKET ADI'}
               </Text>
-              <Text style={[styles.cardTag, { color: actualTextColor, opacity: 0.7 }]}>
+              <Text
+                style={[styles.cardTag, { color: actualTextColor, opacity: 0.72 }]}
+                numberOfLines={2}
+              >
                 {tagline || 'Yaratıcı Tasarım & Stüdyo'}
               </Text>
             </View>
           </View>
           <View style={styles.cardFooter}>
-            <Text style={[styles.cardHexInfo, { color: actualTextColor, opacity: 0.5 }]}>
+            <Text style={[styles.cardHexInfo, { color: actualTextColor, opacity: 0.55 }]}>
               PALET: {primaryColor}
             </Text>
           </View>
@@ -84,15 +118,15 @@ export default function SimpleLogoTemplates({
     case 'minimal':
     default:
       return (
-        <View style={[styles.canvas, { backgroundColor }]}>
-          <View style={[styles.iconContainer, { backgroundColor: `${primaryColor}20` }]}>
-            <Ionicons name={iconName || 'flame'} size={54} color={primaryColor} />
+        <View style={[styles.canvas, shadowStyle, { backgroundColor }]}>
+          <View style={[styles.iconContainer, { backgroundColor: `${accentColor}22` }]}>
+            <Ionicons name={iconName || 'flame'} size={54} color={accentColor} />
           </View>
           <Text style={[styles.brandText, { color: actualTextColor }]}>
             {brandName || 'MARKA ADI'}
           </Text>
           {tagline ? (
-            <Text style={[styles.taglineText, { color: actualTextColor, opacity: 0.7 }]}>
+            <Text style={[styles.taglineText, { color: actualTextColor, opacity: 0.72 }]}>
               {tagline}
             </Text>
           ) : null}
@@ -103,18 +137,26 @@ export default function SimpleLogoTemplates({
 
 const styles = StyleSheet.create({
   canvas: {
-    width: 320,
-    height: 320,
+    width: CANVAS_SIZE,
+    height: CANVAS_SIZE,
     borderRadius: 24,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
+    alignSelf: 'center',
+    overflow: 'hidden',
+  },
+  shadowedCanvas: {
     elevation: 6,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.15,
     shadowRadius: 12,
-    alignSelf: 'center',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  cleanCanvas: {
+    borderRadius: 0,
   },
   iconContainer: {
     width: 96,
@@ -195,13 +237,14 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 2,
+    textTransform: 'uppercase',
+    textAlign: 'center',
   },
   cardCanvas: {
-    width: 320,
-    height: 200,
+    width: CANVAS_SIZE,
+    height: CARD_CANVAS_HEIGHT,
     borderRadius: 20,
     padding: 0,
-    overflow: 'hidden',
     justifyContent: 'space-between',
   },
   cardAccentBar: {
@@ -214,6 +257,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     width: '100%',
+  },
+  cardTextCol: {
+    flex: 1,
+    marginLeft: 16,
   },
   cardIconBox: {
     width: 54,
